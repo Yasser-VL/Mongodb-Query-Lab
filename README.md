@@ -1,55 +1,62 @@
-# Bida - Course Management System
+# BIDA: Course Management System with a MongoDB Query Lab
 
-A web-based course management platform built with **Node.js** and **MongoDB**.
+A web application built on **Node.js, Express and MongoDB** that models an online-course platform and doubles as an interactive environment for learning MongoDB queries and aggregations.
 
-## ⚡ Quick Start (Automated Setup)
+## What it does
 
-**The easiest way to get started!**
+- **Course platform data model** with seven collections: `categories`, `courses`, `instructors`, `students`, `enrollments`, `payments` and `reviews`, with schema validation applied.
+- **Query Lab:** run MongoDB queries and aggregation pipelines against the live dataset and see the results and an explanation of the query logic.
+- **Terminal:** a browser-based shell for running `mongosh`-style commands.
+- **MongoDB tutorial and quiz:** guided lessons and self-check questions on the same dataset.
+- **Data generator:** a Python script that produces a realistic synthetic dataset, downloadable from the app.
+- **Project documentation page** built into the app.
 
-1.  Download this project.
-2.  Right-click **`setup.bat`** and select **"Run as Administrator"**.
-3.  The script will automatically:
-    *   Install **Node.js** (if missing).
-    *   Install **MongoDB** (if missing).
-    *   Install all project dependencies.
-    *   Import the sample database.
-4.  Once finished, you can run the app!
+## Tech stack
 
----
+Node.js · Express 5 · MongoDB (official driver) · EJS templates · Python (data generation)
 
-## 🛠️ Manual Setup
+## Getting started
 
-If you prefer to set up everything manually or refer to the individual steps:
+### Option A: automated setup (Windows)
 
-### 1. Prerequisites
-*   [Node.js (LTS)](https://nodejs.org/)
-*   [MongoDB Community Server](https://www.mongodb.com/try/download/community)
+Run `setup.bat` as Administrator. It installs Node.js and MongoDB if they are missing, installs the dependencies and imports the sample database.
 
-### 2. Install Dependencies
-Open a terminal, navigate to the `webapp` folder, and install libraries:
+### Option B: manual setup
+
+Prerequisites: [Node.js LTS](https://nodejs.org/) and [MongoDB Community Server](https://www.mongodb.com/try/download/community).
+
 ```bash
-cd webapp
+git clone https://github.com/Yasser-VL/BIDA-Project.git
+cd BIDA-Project/webapp
 npm install
 ```
 
-### 3. Database
-Run the **`import_data.bat`** script (Windows) or use `mongoimport` manually for the JSON files in `data/`.
-
-## ▶️ Running the Application
-
-1.  Open your terminal and navigate to the `webapp` folder (if not already there).
-2.  Start the server:
+Import the sample data with `import_data.bat` (Windows), or with `mongoimport` for each file in `data/exported_extended_json/`. Then start the server:
 
 ```bash
 npm start
 ```
 
-3.  Open your web browser and go to:
-    **[http://localhost:3000](http://localhost:3000)**
+Open <http://localhost:3000>.
 
-## 🛠️ Project Structure
+## Project structure
 
-*   `webapp/` - Contains the Node.js application code.
-*   `data/` - Contains the JSON data files for the database.
-*   `scripts/` - Helper scripts for data generation.
-*   `import_data.bat` - Script to easily import data into MongoDB.
+```
+data/exported_extended_json/   sample dataset (one JSON file per collection)
+queries/                       the project's reference queries
+scripts/                       data generation and query verification scripts
+webapp/                        Express application
+  server.js                    routes and the query-execution API
+  views/                       EJS pages (query lab, tutorial, quiz, terminal, docs)
+  public/                      static assets
+```
+
+## Regenerating the dataset
+
+```bash
+python scripts/generate_data.py
+```
+
+## Author
+
+Yasser Boulkhodra · [GitHub](https://github.com/Yasser-VL)
