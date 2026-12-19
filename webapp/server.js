@@ -6,8 +6,15 @@ const path = require("path");
 const { spawn } = require("child_process");
 const vm = require("vm");
 
-const url = "mongodb://127.0.0.1:27017";
-const dbName = "Bida";
+// Configuration (see .env.example). The defaults are safe for a local run.
+const url = process.env.MONGO_URL || "mongodb://127.0.0.1:27017";
+const dbName = process.env.DB_NAME || "Bida";
+const HOST = process.env.HOST || "127.0.0.1";
+const PORT = Number(process.env.PORT) || 3000;
+// The Terminal page can run shell commands and arbitrary JavaScript on the machine hosting this app,
+// so it is off unless ENABLE_TERMINAL=true, and then only on a loopback address.
+const ENABLE_TERMINAL = process.env.ENABLE_TERMINAL === "true";
+const isLoopback = (host) => ["127.0.0.1", "localhost", "::1"].includes(host);
 let db;
 
 app.use(bodyParser.urlencoded({ extended: true }));
@@ -16,13 +23,22 @@ app.use(express.static(path.join(__dirname, "public")));
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
-MongoClient.connect(url)
-  .then(client => {
-    db = client.db(dbName);
-    console.log("✅ Connected to MongoDB");
-    app.listen(3000, () => console.log("🚀 Server running on http://localhost:3000"));
-  })
-  .catch(err => console.error("❌ MongoDB connection error:", err));
+function start() {
+  if (ENABLE_TERMINAL && !isLoopback(HOST)) {
+    console.error(`❌ Refusing to start: ENABLE_TERMINAL=true is only allowed with HOST on a loopback address (got ${HOST}).`);
+    process.exit(1);
+  }
+  return MongoClient.connect(url)
+    .then(client => {
+      db = client.db(dbName);
+      console.log("✅ Connected to MongoDB");
+      app.listen(PORT, HOST, () => console.log(`🚀 Server running on http://${HOST}:${PORT}`));
+    })
+    .catch(err => {
+      console.error("❌ MongoDB connection error:", err);
+      process.exit(1);
+    });
+}
 
 // ============================================
 // TERMINAL PAGE
@@ -75,6 +91,12 @@ const BLOCKED_COMMANDS = [
 ];
 
 app.post("/api/execute-command", async (req, res) => {
+  if (!ENABLE_TERMINAL) {
+    return res.status(403).json({
+      success: false,
+      error: "⛔ The terminal is disabled. Start the server with ENABLE_TERMINAL=true to use it (local use only: it runs commands on this machine)."
+    });
+  }
   try {
     const { command, cwd } = req.body;
 
@@ -793,8 +815,7 @@ app.post("/api/reset-database", async (req, res) => {
     }
 
     // Reimport data using mongoimport
-    const { exec } = require('child_process');
-    const path = require('path');
+    const { execFile } = require('child_process');
     const dataDir = path.join(__dirname, '..', 'data', 'exported_extended_json');
 
     const collections_to_import = [
@@ -810,9 +831,10 @@ app.post("/api/reset-database", async (req, res) => {
     let importPromises = collections_to_import.map(collectionName => {
       return new Promise((resolve, reject) => {
         const filePath = path.join(dataDir, `${collectionName}.json`);
-        const command = `mongoimport --db Bida --collection ${collectionName} --file "${filePath}"`;
+        // execFile with an argument list: no shell is involved, so nothing can be injected.
+        const args = ['--uri', url, '--db', dbName, '--collection', collectionName, '--file', filePath];
 
-        exec(command, (error, stdout, stderr) => {
+        execFile('mongoimport', args, (error, stdout, stderr) => {
           if (error) {
             console.error(`Error importing ${collectionName}:`, error);
             reject(error);
@@ -1500,3 +1522,12 @@ app.use((req, res) => {
 });
 
 module.exports = app;
+
+if (require.main === module) {
+  start();
+}
+
+module.exports = {
+  app,
+  setDb: (database) => { db = database; }, // lets tests run the routes without MongoDB
+};

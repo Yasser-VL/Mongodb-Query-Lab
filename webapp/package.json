@@ -1,14 +1,13 @@
 {
-  "name": "webapp",
+  "name": "bida-course-platform",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Yasser Boulkhodra",
+  "license": "MIT",
   "dependencies": {
     "body-parser": "^2.2.1",
     "ejs": "^3.1.10",
@@ -16,5 +15,9 @@
     "json5": "^2.2.3",
     "mongodb": "^7.0.0"
   },
-  "description": ""
+  "description": "Course management platform on Express and MongoDB with an interactive query lab, tutorial and quiz",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
 }
