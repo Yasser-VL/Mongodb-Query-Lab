@@ -1,5 +1,5 @@
 {
-  "name": "bida-course-platform",
+  "name": "mongodb-query-lab",
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {
@@ -15,7 +15,7 @@
     "json5": "^2.2.3",
     "mongodb": "^7.0.0"
   },
-  "description": "Course management platform on Express and MongoDB with an interactive query lab, tutorial and quiz",
+  "description": "Interactive MongoDB training lab on Express: query and aggregation playground, tutorial and quiz over a sample dataset",
   "private": true,
   "engines": {
     "node": ">=20"
