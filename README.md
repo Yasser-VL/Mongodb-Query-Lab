@@ -28,8 +28,8 @@ Run `setup.bat` as Administrator. It installs Node.js and MongoDB if they are mi
 Prerequisites: [Node.js 20 or newer](https://nodejs.org/) and [MongoDB Community Server](https://www.mongodb.com/try/download/community).
 
 ```bash
-git clone https://github.com/Yasser-VL/mongodb-query-lab.git
-cd mongodb-query-lab/webapp
+git clone https://github.com/Yasser-VL/Mongodb-Query-Lab.git
+cd Mongodb-Query-Lab/webapp
 npm install
 ```
 
